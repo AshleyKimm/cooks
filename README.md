@@ -48,8 +48,10 @@ and compare its price across stores and over time, split bills with friends, and
 - **Recipes:** ingredients with the cheapest current price and store for each, and when you last bought it.
 - **People and profiles:** picture, bio, followers and following, posts and recipes, and an e-Transfer Copy button.
 
-The header has two switches: imperial/metric units, and the theme (auto follows the OS, or pick light or dark). Both are
-cookies set by a plain link. The only JavaScript is a 60-line, same-origin script for the Copy buttons.
+The header has the theme switch (auto follows the OS, or pick light or dark). Imperial/metric units are in
+**Settings → Display** (in the demo, which has no Settings, at the bottom of every page). Both are cookies set by a
+plain link. Besides the small same-origin script for the Copy buttons, the only JavaScript scores the food type quiz
+in the static demo.
 
 All screenshots use the synthetic demo data (fake stores, prices and names), in light mode.
 
@@ -74,8 +76,8 @@ runs the current code, with nothing to update by hand, no server and no API key.
   link in the output points to a file.
 - **Relative links only**, so the folder works at any address: `/pricelens/`, a sub-folder of another site, or from disk.
 - **Left out, because they need a live server:** the search box (the home page already lists every product) and the
-  theme switch (pages follow the visitor's light/dark setting). The units switch still works: it links between the
-  imperial and metric copies of the same page.
+  theme switch (pages follow the visitor's light/dark setting). The units switch (in the footer) still works: it links
+  between the imperial and metric copies of the same page.
 - **Security without a server:** GitHub Pages can't send headers, so each page carries its CSP in a `<meta>` tag.
 
 One-time setup: repo **Settings → Pages → Source: GitHub Actions**. To embed it in another page:

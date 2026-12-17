@@ -1,4 +1,4 @@
-{% from "_ui.html" import avatar %}<!doctype html>
+{% from "_ui.html" import avatar, units_switch with context %}<!doctype html>
 <html lang="en"{% if theme in ("light", "dark") %} data-theme="{{ theme }}"{% endif %}>
 <head>
 <meta charset="utf-8">
@@ -31,9 +31,6 @@
       {% endfor %}
     </nav>
     <div class="top-tools">
-      <div class="seg-group" role="group" aria-label="Units">
-        {% for u in ["imperial", "metric"] %}{% if u == units %}<span class="seg on" aria-current="true">{{ u }}</span>{% else %}<a class="seg" href="/units?u={{ u }}&amp;next={{ here | urlq }}">{{ u }}</a>{% endif %}{% endfor %}
-      </div>
       {% if not static %}<div class="seg-group icons" role="group" aria-label="Theme">
         {% for t, icon in [("auto", "◐"), ("light", "☀"), ("dark", "☾")] %}{% if t == theme %}<span class="seg on" aria-current="true" title="{{ t | capitalize }} theme"><span aria-hidden="true">{{ icon }}</span><span class="sr-only">{{ t }} theme</span></span>{% else %}<a class="seg" href="/theme?t={{ t }}&amp;next={{ here | urlq }}" title="{{ t | capitalize }} theme"><span aria-hidden="true">{{ icon }}</span><span class="sr-only">{{ t }} theme</span></a>{% endif %}{% endfor %}
       </div>{% endif %}
@@ -59,6 +56,7 @@
   {% if mode == "demo" %}All stores, prices and receipts here are synthetic. Extractions and labels are real model
   output, replayed from saved responses: the demo makes no live AI calls.{% if static %} This is a static snapshot,
   rebuilt from the code on every change. <a href="https://github.com/AshleyKimm/pricelens">Source on GitHub</a>.{% endif %}{% else %}Local mode: your database.{% endif %}
+  {% if mode == "demo" %}<p class="footer-units">Prices per weight in {{ units_switch() }}</p>{% endif %}
 </footer>
 </body>
 </html>

@@ -508,3 +508,8 @@ ul.plain li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .fk-pair b { color: var(--accent-2); font-weight: 800; }
 @media (max-width: 760px) { .food-key { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 420px) { .code-key .ck { min-width: 0; flex: 1; } .code-key { display: flex; } }
+
+/* Units switch: in Settings (app) or the footer (demo) */
+.setting-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.setting-row p { margin: 4px 0 0; }
+.footer-units { margin: 12px 0 0; display: flex; gap: 10px; align-items: center; }

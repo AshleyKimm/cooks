@@ -274,3 +274,24 @@ def test_oversized_upload_refused_before_reading(alex):
     big = b"x" * (6 * 1024 * 1024 + 1)
     r = alex.post("/settings/avatar", files={"picture": ("big.png", big, "image/png")})
     assert r.status_code == 413
+
+
+def test_units_switch_lives_in_settings_not_the_top_bar(alex):
+    home = alex.get("/").text
+    assert 'aria-label="Units"' not in home                               # not in the bar any more
+    page = alex.get("/settings").text
+    assert 'id="display"' in page and 'aria-label="Units"' in page
+    assert 'href="/units?u=metric&amp;next=%2Fsettings%23display"' in page    # comes back to Settings
+    r = alex.get("/units", params={"u": "metric", "next": "/settings#display"}, follow_redirects=False)
+    assert r.headers["location"] == "/settings#display"
+
+
+def test_demo_has_the_units_switch_in_its_footer(root):
+    from pathlib import Path
+
+    from pricelens import demo
+    out = root / "demo.db"
+    demo.build(Path(__file__).resolve().parents[1], out)
+    page = TestClient(create_app("demo", root=root, db_path=out)).get("/").text
+    footer = page[page.index("<footer>"):]
+    assert 'aria-label="Units"' in footer and 'aria-label="Units"' not in page[:page.index("<footer>")]
