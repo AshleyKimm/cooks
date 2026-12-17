@@ -107,7 +107,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
     media_dir = root / "data" / ("demo_media" if mode == "demo" else "media")
     writable = mode == "local"
 
-    app = FastAPI(title="PriceLens", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Cooks", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.db_path = db_path                     # for the CLI-free admin steps in tests (e.g. making an invite)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")  # autoescape on for .html
@@ -140,7 +140,25 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
         ctx.setdefault("here", request.url.path + (f"?{request.url.query}" if request.url.query else ""))
         ctx.setdefault("price_text", lambda o: views.price_text(o, units))
         ctx.setdefault("me", getattr(request.state, "user", None))
+        ctx.setdefault("menu_user", viewer(request))
         return templates.TemplateResponse(request, name, ctx)
+
+    demo_viewer_cache: dict = {}
+
+    def viewer(request: Request):
+        """Whose account menu to show: the signed-in account, or in the demo the demo user (read-only links)."""
+        if writable:
+            return getattr(request.state, "user", None)
+        if "row" not in demo_viewer_cache:
+            from ..demo import DEMO_VIEWER
+            c = conn()
+            try:
+                demo_viewer_cache["row"] = c.execute(
+                    """SELECT u.*, (SELECT MAX(taken_at) FROM food_type_results f WHERE f.user_id = u.id)
+                              AS food_taken_at FROM users u WHERE username = ?""", (DEMO_VIEWER,)).fetchone()
+            finally:
+                c.close()
+        return demo_viewer_cache["row"]
 
     def me_id(request: Request) -> int | None:
         """The signed-in account in local mode; None in the demo (no accounts to check against)."""
@@ -226,7 +244,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
     people.register(app, conn=conn, page=page, writable=writable, avatars_dir=avatars_dir,
                     throttle=accounts.LoginThrottle())
     social.register(app, conn=conn, page=page, writable=writable, media_dir=media_dir, me_id=me_id)
-    foodtypes.register(app, conn=conn, page=page, writable=writable, me_id=me_id)
+    foodtypes.register(app, conn=conn, page=page, writable=writable, me_id=me_id, viewer=viewer)
 
     @app.get("/", response_class=HTMLResponse)
     def index(request: Request, q: str = ""):

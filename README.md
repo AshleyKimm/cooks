@@ -1,6 +1,9 @@
-# PriceLens
+# Cooks
 
 [![tests](https://github.com/AshleyKimm/pricelens/actions/workflows/tests.yml/badge.svg)](https://github.com/AshleyKimm/pricelens/actions/workflows/tests.yml)
+
+*Formerly PriceLens. The repo, the Python package (`python -m pricelens`) and the demo URL keep the old name, so
+existing links keep working.*
 
 Photograph a store receipt, use a vision AI model to extract the store, date, and line items, and
 **verify the result with code** before it enters a price history database. Then search a product
@@ -83,7 +86,7 @@ runs the current code, with nothing to update by hand, no server and no API key.
 One-time setup: repo **Settings → Pages → Source: GitHub Actions**. To embed it in another page:
 
 ```html
-<iframe src="https://ashleykimm.github.io/pricelens/" title="PriceLens demo" loading="lazy"
+<iframe src="https://ashleykimm.github.io/pricelens/" title="Cooks demo" loading="lazy"
         style="width:100%;height:820px;border:0;border-radius:16px"></iframe>
 ```
 
@@ -286,6 +289,17 @@ HTTP, so it warns that passwords cross your Wi-Fi unencrypted; use it only on a 
 - **Demo:** four fake users with generated pictures, 5 posts with generated food pictures, 4 recipes, reactions and
   comments, all fake and read-only.
 
+## Account menu
+
+| The menu, top right |
+|---|
+| ![The account menu open: name, food type SRHE decoded letter by letter, last taken Dec 1, 2026, links to retake, history and profile](docs/screenshots/menu.png) |
+
+Your picture and name sit in the top-right corner. The menu opens your profile, your food type (decoded letter by
+letter, with when you last took the quiz), your quiz history, Settings and Log out. It's a `<details>` element, so it
+needs no JavaScript. The demo has no logins, so its menu shows what the fake user Alex would see, without the account
+actions.
+
 ## Food type quiz
 
 Like a personality quiz, but for food. Twelve either/or questions give one of **16 four-letter types**, one letter
@@ -310,6 +324,9 @@ take it off in Settings.
 
 - **Scoring:** three questions per axis, so an axis can't tie: the letter picked two or three times wins. Questions
   alternate between axes. `foodtype.py` is plain data plus one pure function; a test checks all 16 types are reachable.
+- **History:** every take is saved with its date (migration 011). The account menu shows your current type and when
+  you last took it; **History** lists every result, newest first. Only you see yours, and you can clear it. Taking the
+  tag off your profile keeps the history; clearing the history keeps the tag.
 - **Stored** as one column on `users` (migration 009). It never goes to a model. The taste letters were first
   S (sweet) and V (savory); migration 010 converts codes saved before the change, in one statement so each row
   converts once.

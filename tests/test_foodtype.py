@@ -176,3 +176,58 @@ def test_old_codes_are_converted(tmp_path):
     c = db.connect(path)                                                # runs 010 again on the old codes
     assert [A.get_user(c, i)["food_type"] for i in ids] == ["DRME", "SRHE", None]
     c.close()
+
+
+# --- account menu and quiz history -------------------------------------------------------------------------
+
+def test_history_records_every_take_newest_first(app):
+    alex = signed_in(TestClient(app), "alex")
+    assert "taken the quiz yet" in alex.get("/").text                   # menu, before the first take
+    alex.post("/food-type", data=answers_for("DLMC"))
+    alex.post("/food-type", data=answers_for("SRHE"))
+    page = alex.get("/food-type/history").text
+    assert page.index("Street Food Hunter") < page.index("Fresh &amp; Sweet Classicist")
+    assert page.count('class="badge-now"') == 1
+    menu = alex.get("/feed").text
+    assert 'class="menu-food"' in menu and "Last taken" in menu and 'href="/food-types/SRHE"' in menu
+    assert 'href="/food-type/history"' in menu and 'href="/settings"' in menu and 'action="/logout"' in menu
+
+
+def test_history_is_private_and_can_be_cleared(app):
+    alex = signed_in(TestClient(app), "alex")
+    alex.post("/food-type", data=answers_for("SRHE"))
+    sam = signed_in(TestClient(app), "sam")
+    assert "Street Food Hunter" not in sam.get("/food-type/history").text   # only your own
+    alex.post("/food-type/history/clear")
+    assert "No results yet" in alex.get("/food-type/history").text
+    assert 'title="Food type SRHE' in alex.get("/u/alex").text          # the tag stays until taken off
+
+
+def test_record_food_type_and_migration_backfill():
+    c = db.connect(":memory:")
+    uid = A.create_user(c, "alex", "password123")
+    A.record_food_type(c, uid, "SLME", "2026-12-01 10:00:00")
+    A.record_food_type(c, uid, "DRHE", "2026-12-05 10:00:00")
+    assert [r["code"] for r in A.food_history(c, uid)] == ["DRHE", "SLME"]
+    assert A.get_user(c, uid)["food_type"] == "DRHE"
+    with pytest.raises(A.AccountError):
+        A.record_food_type(c, uid, "XXXX")
+
+
+def test_demo_menu_shows_the_demo_user(tmp_path):
+    from pathlib import Path
+
+    from pricelens import demo
+    out = tmp_path / "demo.db"
+    demo.build(Path(__file__).resolve().parents[1], out)
+    d = TestClient(create_app("demo", root=tmp_path, db_path=out))
+    page = d.get("/").text
+    assert 'class="menu-button"' in page and "@alex · demo" in page and "Last taken Dec 1, 2026" in page
+    assert 'href="/settings"' not in page and 'action="/logout"' not in page    # read-only: no account actions
+    hist = d.get("/food-type/history").text
+    assert "Street Food Hunter" in hist and "Flavour Daredevil" in hist and "Clear history" not in hist
+
+
+def test_app_is_called_cooks(app):
+    page = TestClient(app).get("/login").text
+    assert '<a class="brand" href="/">Cooks</a>' in page and "PriceLens" not in page

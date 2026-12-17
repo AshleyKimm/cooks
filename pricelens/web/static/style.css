@@ -73,7 +73,9 @@ h1 + p.muted { margin-top: 0; }
   letter-spacing: -.025em; }
 .brand:hover { text-decoration: none; }
 .brand::before { content: ""; width: 30px; height: 30px; border-radius: 10px; flex: none;
-  background: radial-gradient(circle at 44% 44%, transparent 5.5px, #fff 6px, #fff 8.5px, transparent 9px) ,
+  /* an egg in a frying pan: yellow yolk, white pan, handle to the right, on the brand gradient */
+  background: radial-gradient(circle at 12px 15px, #ffc93c 2.6px, #fff 3.1px, #fff 7.5px, transparent 8px),
+              linear-gradient(#fff, #fff) 18.5px 13.5px / 9px 3px no-repeat,
               linear-gradient(140deg, #6d5ff5 0%, #4f8cf7 55%, #22c3d6 100%);
   box-shadow: 0 2px 6px -1px rgba(91, 80, 240, .45), inset 0 1px 0 rgba(255, 255, 255, .25); }
 
@@ -320,14 +322,43 @@ button.link:hover { background: var(--surface-2); transform: none; box-shadow: n
 
 /* Account menu: <details>, no JS. */
 details.menu { position: relative; }
-details.menu > summary { list-style: none; cursor: pointer; border-radius: 50%; display: grid; }
+details.menu > summary { list-style: none; cursor: pointer; }
 details.menu > summary::-webkit-details-marker { display: none; }
-details.menu[open] > summary .av { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 4px var(--accent); }
-.menu-panel { position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px; padding: 8px; z-index: 20;
-  background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: grid; }
-.menu-panel a { padding: 8px 12px; border-radius: 8px; color: var(--text); font-weight: 500; }
+.menu-button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 99px;
+  background: var(--surface); border: 1px solid var(--border-2); font-weight: 600; font-size: .9rem; color: var(--text); }
+.menu-button:hover { background: var(--surface-2); }
+details.menu[open] > .menu-button { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.menu-button .chev { font-size: .7rem; color: var(--text-2); transition: transform .15s ease; }
+details.menu[open] > .menu-button .chev { transform: rotate(180deg); }
+.menu-panel { position: absolute; right: 0; top: calc(100% + 8px); width: 300px; padding: 8px; z-index: 20;
+  background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: grid; gap: 2px;
+  border: 1px solid var(--border); }
+.menu-panel a { padding: 9px 12px; border-radius: 10px; color: var(--text); font-weight: 520; }
 .menu-panel a:hover { background: var(--surface-2); text-decoration: none; }
-.menu-who { margin: 4px 12px 8px; font-size: .9rem; }
+.menu-panel a.menu-who { display: flex; gap: 12px; align-items: center; padding: 10px 12px; }
+.menu-who > span { display: grid; line-height: 1.3; }
+.menu-who .muted { font-size: .82rem; font-weight: 500; }
+.menu-food { margin: 4px 4px 6px; padding: 10px 10px 8px; border-radius: 12px; background: var(--surface-2); }
+.menu-food p { margin: 4px 2px 0; }
+.menu-label { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.menu-panel a.menu-food-result { display: grid; gap: 6px; padding: 6px 2px; }
+.menu-panel a.menu-food-result:hover { background: transparent; }
+.menu-panel .menu-food-links a { display: inline; padding: 0; font-weight: 600; color: var(--link); }
+.menu-panel .menu-food-links a:hover { background: none; text-decoration: underline; }
+.menu-panel form { margin: 0; }
+.menu-panel button.link { width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px; }
+@media (max-width: 640px) { .menu-name { display: none; } .menu-button { padding-right: 8px; } }
+/* Food type history */
+.history { list-style: none; padding: 0; margin: 0; display: grid; }
+.history li { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; padding: 12px 0;
+  border-top: 1px solid var(--border); }
+.history li:first-child { border-top: 0; padding-top: 0; }
+.history-when { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.history-type { display: flex; gap: 14px; align-items: center; color: inherit; flex-wrap: wrap; }
+.history-type:hover { text-decoration: none; }
+.history-type .code-key { width: 260px; }
+.badge-now { font-size: .7rem; padding: 2px 8px; border-radius: 99px; background: var(--good-soft); color: var(--good); }
+@media (max-width: 560px) { .history li { grid-template-columns: 1fr; gap: 6px; } }
 
 /* Log in / sign up */
 .auth { max-width: 460px; margin: 6vh auto 0; }

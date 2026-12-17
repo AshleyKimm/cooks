@@ -54,7 +54,7 @@ def test_local_mode_needs_a_login(app):
     r = c.get("/receipts?x=1", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/login?next=%2Freceipts%3Fx%3D1"
     assert c.post("/groups", data={"name": "x"}, follow_redirects=False).headers["location"] == "/login"
-    assert "Set up PriceLens" in c.get("/login").text                     # no accounts yet: sign up first
+    assert "Set up Cooks" in c.get("/login").text                     # no accounts yet: sign up first
     assert c.get("/static/style.css").status_code == 200                  # the login page still has its styles
 
 
