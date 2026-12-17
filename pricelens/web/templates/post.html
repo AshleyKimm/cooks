@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_post.html" import card with context %}
 {% from "_ui.html" import avatar %}
-{% block title %}{{ p.author.display_name }}'s post · PriceLens{% endblock %}
+{% block title %}{{ p.author.display_name }}'s post · Cooks{% endblock %}
 {% block content %}
 <p class="muted"><a href="/feed">← Feed</a></p>
 {% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}

@@ -13,7 +13,8 @@ from .. import accounts, foodtype
 from .splitting import back, read_form
 
 
-def register(app, *, conn, page, writable: bool, me_id) -> None:
+def register(app, *, conn, page, writable: bool, me_id, viewer) -> None:
+    """viewer(request): the signed-in account, or in the demo the demo user whose menu it shows (None if none)."""
     def people_with(c, code: str | None = None):
         where, args = ("WHERE food_type = ?", (code,)) if code else ("WHERE food_type IS NOT NULL", ())
         return c.execute(f"SELECT * FROM users {where} ORDER BY display_name COLLATE NOCASE", args).fetchall()
@@ -47,6 +48,19 @@ def register(app, *, conn, page, writable: bool, me_id) -> None:
             c.close()
         return page(request, "food_type.html", t=t, people=people, msg=msg)
 
+    @app.get("/food-type/history", response_class=HTMLResponse)
+    def history(request: Request, msg: str = ""):
+        """Your own quiz results over time (in the demo: the demo user's). Only you see yours."""
+        who = viewer(request)
+        if who is None:
+            raise HTTPException(404)
+        c = conn()
+        try:
+            rows = [dict(r) | {"t": foodtype.describe(r["code"])} for r in accounts.food_history(c, who["id"])]
+        finally:
+            c.close()
+        return page(request, "food_history.html", who=who, rows=rows, msg=msg)
+
     if not writable:
         return
 
@@ -60,7 +74,7 @@ def register(app, *, conn, page, writable: bool, me_id) -> None:
             return back("/food-type", err=str(e))
         c = conn()
         try:
-            accounts.set_food_type(c, me_id(request), code)
+            accounts.record_food_type(c, me_id(request), code)
         finally:
             c.close()
         return back(f"/food-types/{code}", msg="You're this type! It now shows on your profile picture.")
@@ -73,3 +87,12 @@ def register(app, *, conn, page, writable: bool, me_id) -> None:
         finally:
             c.close()
         return back("/settings", msg="Food type taken off your profile.")
+
+    @app.post("/food-type/history/clear")
+    async def clear_history(request: Request):
+        c = conn()
+        try:
+            accounts.clear_food_history(c, me_id(request))
+        finally:
+            c.close()
+        return back("/food-type/history", msg="History cleared. Your current type stays on your profile until you take it off.")

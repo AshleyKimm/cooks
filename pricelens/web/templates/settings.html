@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_ui.html" import avatar, copy, person, units_switch with context %}
-{% block title %}Settings · PriceLens{% endblock %}
+{% block title %}Settings · Cooks{% endblock %}
 {% block content %}
 <h1>Settings</h1>
 {% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}
@@ -37,6 +37,7 @@
   <p>Your profile picture shows <a href="/food-types/{{ me.food_type }}"><strong>{{ me.food_type }}</strong></a>.</p>
   <div class="row-actions">
     <a class="btn-quiet" href="/food-type">Retake the quiz</a>
+    <a class="btn-quiet" href="/food-type/history">History</a>
     <form method="post" action="/food-type/remove"><button class="quiet" type="submit">Take it off my profile</button></form>
   </div>
   {% else %}

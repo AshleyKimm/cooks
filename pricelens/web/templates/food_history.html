@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_ui.html" import food_code with context %}
+{% block title %}Food type history · Cooks{% endblock %}
+{% block content %}
+{% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}
+<h1>Food type history</h1>
+<p class="muted">{% if writable %}Every time you've taken the quiz, newest first. Only you can see this page.
+  {% else %}What {{ who.display_name }} would see: every time they've taken the quiz, newest first.{% endif %}</p>
+{% if rows %}
+<section class="card">
+<ol class="history">
+  {% for r in rows %}
+  <li>
+    <span class="history-when">{% if r.taken_at %}{{ r.taken_at | when }}{% else %}Date not recorded{% endif %}
+      {% if loop.first %}<span class="badge-now">latest</span>{% endif %}</span>
+    {% if r.t %}<a class="history-type" href="/food-types/{{ r.t.code }}">{{ food_code(r.t, "sm") }}<strong>{{ r.t.emoji }} {{ r.t.name }}</strong></a>
+    {% else %}<span>{{ r.code }}</span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+</section>
+{% else %}<p>No results yet.</p>{% endif %}
+<div class="row-actions">
+  <a class="btn-new" href="/food-type">{{ "Retake the quiz" if rows else "Take the quiz" }}</a>
+  {% if writable and rows %}<form method="post" action="/food-type/history/clear"><button class="quiet" type="submit">Clear history</button></form>{% endif %}
+</div>
+{% endblock %}

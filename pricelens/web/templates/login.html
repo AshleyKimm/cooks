@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ "Log in" if mode == "login" else "Sign up" }} · PriceLens{% endblock %}
+{% block title %}{{ "Log in" if mode == "login" else "Sign up" }} · Cooks{% endblock %}
 {% block content %}
 <div class="auth">
   <section class="card">
@@ -11,7 +11,7 @@
     <p class="auth-switch">Have an account? <a href="/login?next={{ next | urlq }}">Log in</a></p>
     {% else %}
     {% if mode == "register" %}
-    <h1>{% if first %}Set up PriceLens{% else %}Create an account{% endif %}</h1>
+    <h1>{% if first %}Set up Cooks{% else %}Create an account{% endif %}</h1>
     <p class="muted">{% if first %}You're the first account, so the receipts and groups already here become yours.
       {% elif inviter %}{{ inviter.inviter_name }} (@{{ inviter.inviter }}) invited you. You'll follow each other,
       so you can split bills together.{% else %}Track prices, split bills and post what you cook.{% endif %}</p>
@@ -38,7 +38,7 @@
     </form>
     {% if not first %}
     <p class="auth-switch">{% if mode == "register" %}Have an account? <a href="/login?next={{ next | urlq }}">Log in</a>
-      {% else %}New here? Ask a friend who uses PriceLens for an invite link.{% endif %}</p>
+      {% else %}New here? Ask a friend who uses Cooks for an invite link.{% endif %}</p>
     {% endif %}
     {% endif %}
   </section>

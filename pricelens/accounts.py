@@ -258,6 +258,28 @@ def set_food_type(conn, user_id: int, code: str | None) -> None:
         conn.execute("UPDATE users SET food_type = ? WHERE id = ?", (code, user_id))
 
 
+def record_food_type(conn, user_id: int, code: str, taken_at: str | None = None) -> None:
+    """A finished quiz: saved in the history, and shown on the profile picture."""
+    from .foodtype import TYPES
+    if code not in TYPES:
+        raise AccountError("unknown food type")
+    with conn:
+        conn.execute("INSERT INTO food_type_results(user_id, code, taken_at) VALUES (?, ?, COALESCE(?, ?))",
+                     (user_id, code, taken_at, _now().strftime("%Y-%m-%d %H:%M:%S")))
+        conn.execute("UPDATE users SET food_type = ? WHERE id = ?", (code, user_id))
+
+
+def food_history(conn, user_id: int):
+    """Newest first; results from before history was kept (no date) last."""
+    return conn.execute("""SELECT id, code, taken_at FROM food_type_results WHERE user_id = ?
+                           ORDER BY taken_at IS NULL, taken_at DESC, id DESC""", (user_id,)).fetchall()
+
+
+def clear_food_history(conn, user_id: int) -> None:
+    with conn:
+        conn.execute("DELETE FROM food_type_results WHERE user_id = ?", (user_id,))
+
+
 # --- sessions ----------------------------------------------------------------------------------------------
 
 def _token_hash(token: str) -> str:
@@ -281,7 +303,10 @@ def start_session(conn, user_id: int, now: datetime | None = None) -> str:
 def session_user(conn, token: str | None, now: datetime | None = None):
     if not token or len(token) > 100:
         return None
-    row = conn.execute("""SELECT u.*, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id
+    # food_taken_at: when they last took the food type quiz (shown in the account menu)
+    row = conn.execute("""SELECT u.*, s.expires_at,
+                                 (SELECT MAX(taken_at) FROM food_type_results f WHERE f.user_id = u.id) AS food_taken_at
+                          FROM sessions s JOIN users u ON u.id = s.user_id
                           WHERE s.token_sha256 = ?""", (_token_hash(token),)).fetchone()
     if row is None or datetime.fromisoformat(row["expires_at"]) <= (now or _now()):
         return None

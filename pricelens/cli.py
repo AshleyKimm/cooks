@@ -412,7 +412,7 @@ def cmd_serve(args) -> int:
     # Demo always uses the rebuilt data/demo.db; local mode honours PRICELENS_DB like every other command.
     db_path = os.environ.get("PRICELENS_DB") if args.mode == "local" else None
     app = create_app(mode=args.mode, root=ROOT, db_path=db_path)
-    print(f"PriceLens ({args.mode} mode) on http://{args.host}:{args.port}  (Ctrl+C to stop)")
+    print(f"Cooks ({args.mode} mode) on http://{args.host}:{args.port}  (Ctrl+C to stop)")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
 
