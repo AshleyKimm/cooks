@@ -37,30 +37,40 @@ def test_every_type_is_reachable(code):
 
 
 def test_majority_wins_per_axis():
-    ans = answers_for("SRHE")
-    ans["q1"] = "b"                                             # one savory answer out of three: still S
+    ans = answers_for("DRHE")
+    ans["q1"] = "b"                                             # one savory answer out of three: still D (dessert)
+    assert foodtype.score(ans)[0] == "D"
+    ans["q5"] = "b"                                             # two out of three: S (savory)
     assert foodtype.score(ans)[0] == "S"
-    ans["q5"] = "b"                                             # two out of three: V
-    assert foodtype.score(ans)[0] == "V"
 
 
-@pytest.mark.parametrize("bad", [{}, {"q1": "a"}, answers_for("SRHE") | {"q7": "c"}])
+def test_every_letter_is_the_first_letter_of_its_word_and_unique():
+    letters = [x for pair in foodtype.AXES for x, _ in pair]
+    assert len(set(letters)) == 8
+    assert all(word[0] == letter for pair in foodtype.AXES for letter, word in pair)
+    assert foodtype.AXIS_NAMES == ["Taste", "Texture", "Heat", "Habit"]
+
+
+@pytest.mark.parametrize("bad", [{}, {"q1": "a"}, answers_for("DRHE") | {"q7": "c"}])
 def test_every_question_must_be_answered(bad):
     with pytest.raises(foodtype.QuizError, match="answer every question"):
         foodtype.score(bad)
 
 
 def test_describe():
-    d = foodtype.describe("vrhe")
-    assert d["code"] == "VRHE" and d["words"] == ["Savory", "Rich", "Hot", "Explorer"]
+    d = foodtype.describe("srhe")
+    assert d["code"] == "SRHE" and d["words"] == ["Savory", "Rich", "Hot", "Explorer"]
+    assert d["spelled"] == "Savory, Rich, Hot, Explorer"
+    assert [(x["letter"], x["axis"]) for x in d["parts"]] == [("S", "Taste"), ("R", "Texture"), ("H", "Heat"),
+                                                              ("E", "Habit")]
     assert foodtype.describe("XXXX") is None and foodtype.describe(None) is None
 
 
 def test_set_food_type_validates():
     c = db.connect(":memory:")
     uid = A.create_user(c, "alex", "password123")
-    A.set_food_type(c, uid, "VLMC")
-    assert A.get_user(c, uid)["food_type"] == "VLMC"
+    A.set_food_type(c, uid, "SLMC")
+    assert A.get_user(c, uid)["food_type"] == "SLMC"
     with pytest.raises(A.AccountError):
         A.set_food_type(c, uid, "ABCD")
     A.set_food_type(c, uid, None)
@@ -79,9 +89,11 @@ def test_take_the_quiz_and_get_a_tag(app):
     alex = signed_in(TestClient(app), "alex")
     page = alex.get("/food-type").text
     assert page.count('type="radio"') == 24 and 'action="/food-type"' in page and "foodtype.js" not in page
-    r = alex.post("/food-type", data=answers_for("VRHE"))
-    assert r.url.path == "/food-types/VRHE" and "Street Food Hunter" in r.text and "You&#39;re this type" in r.text
-    assert '<span class="ftag" title="Food type VRHE">VRHE</span>' in alex.get("/u/alex").text   # on the picture
+    r = alex.post("/food-type", data=answers_for("SRHE"))
+    assert r.url.path == "/food-types/SRHE" and "Street Food Hunter" in r.text and "You&#39;re this type" in r.text
+    profile = alex.get("/u/alex").text
+    assert '<span class="ftag" title="Food type SRHE: Savory, Rich, Hot, Explorer">SRHE</span>' in profile
+    assert "(Savory, Rich, Hot, Explorer)" in profile
     assert "Alex" in r.text                                             # listed under "People with this type"
     sam = signed_in(TestClient(app), "sam")
     assert 'class="ftag"' in sam.get("/people").text                   # others see it too
@@ -98,7 +110,7 @@ def test_incomplete_quiz_is_refused(app):
 def test_remove_and_retake(app):
     alex = signed_in(TestClient(app), "alex")
     assert "Take the food type quiz" in alex.get("/u/alex").text       # invitation on your own profile only
-    alex.post("/food-type", data=answers_for("SLMC"))
+    alex.post("/food-type", data=answers_for("DLMC"))
     assert "Retake the quiz" in alex.get("/settings").text
     alex.post("/food-type/remove")
     assert 'class="ftag"' not in alex.get("/u/alex").text
@@ -126,13 +138,41 @@ def test_demo_quiz_scores_in_the_browser(tmp_path):
     page = d.get("/food-type").text
     assert "data-client" in page and "foodtype.js" in page and 'action="/food-type"' not in page
     assert len(re.findall(r'data-type="[A-Z]{4}"', page)) == 16          # where the script sends you
-    assert d.post("/food-type", data=answers_for("VRHE")).status_code in (404, 405)   # nothing to post to
-    assert 'title="Food type VRHE"' in d.get("/u/alex").text           # demo users have types
-    assert "Nobody yet" not in d.get("/food-types/VRHE").text
+    assert d.post("/food-type", data=answers_for("SRHE")).status_code in (404, 405)   # nothing to post to
+    assert 'title="Food type SRHE: Savory, Rich, Hot, Explorer"' in d.get("/u/alex").text   # demo users have types
+    assert "Nobody yet" not in d.get("/food-types/SRHE").text
     assert d.get("/static/foodtype.js").status_code == 200
 
 
 def test_food_type_pages_sit_under_the_people_tab(app):
     alex = signed_in(TestClient(app), "alex")
-    for url in ("/food-type", "/food-types", "/food-types/VRHE"):
+    for url in ("/food-type", "/food-types", "/food-types/SRHE"):
         assert re.search(r'href="/people" aria-current="page"', alex.get(url).text), url
+
+
+def test_pages_decode_each_letter(app):
+    alex = signed_in(TestClient(app), "alex")
+    page = alex.get("/food-types/SRHE").text
+    assert 'aria-label="SRHE: Savory, Rich, Hot, Explorer"' in page
+    assert '<span class="ck" title="Taste: Savory"><b>S</b><small>Savory</small></span>' in page
+    for url in ("/food-type", "/food-types"):
+        t = alex.get(url).text
+        assert 'class="food-key"' in t and "<b>D</b> Dessert" in t and "Habit" in t, url
+
+
+def test_old_codes_are_converted(tmp_path):
+    """Migration 010: sweet S -> D and savory V -> S, each row once."""
+    import sqlite3
+    path = tmp_path / "old.db"
+    c = db.connect(path)
+    ids = [A.create_user(c, n, "password123") for n in ("amy", "ben", "cat")]
+    c.close()
+    raw = sqlite3.connect(path)
+    for uid, old in zip(ids, ("SRME", "VRHE", None)):
+        raw.execute("UPDATE users SET food_type = ? WHERE id = ?", (old, uid))
+    raw.execute("PRAGMA user_version = 9")
+    raw.commit()
+    raw.close()
+    c = db.connect(path)                                                # runs 010 again on the old codes
+    assert [A.get_user(c, i)["food_type"] for i in ids] == ["DRME", "SRHE", None]
+    c.close()

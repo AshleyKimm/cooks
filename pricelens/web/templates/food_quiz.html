@@ -1,12 +1,14 @@
 {% extends "base.html" %}
+{% from "_ui.html" import food_key with context %}
 {% block title %}Food type quiz · PriceLens{% endblock %}
 {% block content %}
 <div class="quiz-head">
   <h1>What's your food type?</h1>
-  <p class="muted">Twelve quick either/or questions. You get one of 16 four-letter types, one letter per axis:
-    {% for (x, xw), (y, yw) in axes %}{{ xw }} (<strong>{{ x }}</strong>) or {{ yw }} (<strong>{{ y }}</strong>){{ "; " if not loop.last else "." }}{% endfor %}
-    {% if writable %}It shows as a tag on your profile picture.{% else %}This is the demo: nothing is saved.{% endif %}
+  <p class="muted">Twelve quick either/or questions give you one of 16 four-letter types. Each letter is the first
+    letter of its word, in the order you'd describe a dish: Taste, Texture, Heat, Habit.
+    {% if writable %}Your type shows as a tag on your profile picture.{% else %}This is the demo: nothing is saved.{% endif %}
     <a href="/food-types">See all 16 types</a>.</p>
+  {{ food_key(axes, axis_names) }}
 </div>
 {% if err %}<p class="flash err">{{ err }}</p>{% endif %}
 <form id="quiz" class="quiz" {% if writable %}method="post" action="/food-type"{% else %}data-client{% endif %}>

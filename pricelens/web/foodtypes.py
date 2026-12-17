@@ -21,7 +21,7 @@ def register(app, *, conn, page, writable: bool, me_id) -> None:
     @app.get("/food-type", response_class=HTMLResponse)
     def quiz(request: Request, err: str = ""):
         return page(request, "food_quiz.html", questions=foodtype.QUESTIONS, types=foodtype.TYPES, err=err,
-                    axes=foodtype.AXES)
+                    axes=foodtype.AXES, axis_names=foodtype.AXIS_NAMES)
 
     @app.get("/food-types", response_class=HTMLResponse)
     def gallery(request: Request):
@@ -33,7 +33,7 @@ def register(app, *, conn, page, writable: bool, me_id) -> None:
         finally:
             c.close()
         return page(request, "food_types.html", types=[foodtype.describe(code) for code in foodtype.TYPES],
-                    counts=counts, axes=foodtype.AXES, hints=foodtype.AXIS_HINT)
+                    counts=counts, axes=foodtype.AXES, axis_names=foodtype.AXIS_NAMES)
 
     @app.get("/food-types/{code}", response_class=HTMLResponse)
     def type_page(request: Request, code: str, msg: str = ""):
