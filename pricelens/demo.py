@@ -93,7 +93,7 @@ DEMO_USERS = (
     ("jordan", "Jordan", "Learning to bake bread, one dense loaf at a time.", "jordan@example.com"),
     ("riley", "Riley", "Plant-based, budget-minded, always meal-prepping.", "riley@example.com"),
 )
-DEMO_FOOD_TYPES = {"alex": "VRHE", "sam": "VRMC", "jordan": "SRME"}   # riley hasn't taken it: the quiz is optional
+DEMO_FOOD_TYPES = {"alex": "SRHE", "sam": "SRMC", "jordan": "DRME"}   # riley hasn't taken it: the quiz is optional
 DEMO_FOLLOWS = (("alex", "sam"), ("sam", "alex"), ("alex", "jordan"), ("jordan", "alex"), ("jordan", "riley"),
                 ("riley", "alex"), ("sam", "riley"), ("riley", "sam"))
 

@@ -8,11 +8,24 @@
 {%- else -%}
 <span class="av av-{{ size }} av-initial" aria-hidden="true">{{ ((user.display_name if user else "?") or "?")[:1] | upper }}</span>
 {%- endif -%}
-{%- if tagged %}<span class="ftag" title="Food type {{ user.food_type }}">{{ user.food_type }}</span></span>{% endif -%}
+{%- if tagged %}{% set ft = food_type(user.food_type) %}<span class="ftag" title="Food type {{ user.food_type }}{% if ft %}: {{ ft.spelled }}{% endif %}">{{ user.food_type }}</span></span>{% endif -%}
 {%- endmacro %}
 
 {% macro copy(value, label="Copy") -%}
 <button type="button" class="copy" data-copy="{{ value }}" hidden>{{ label }}</button>
+{%- endmacro %}
+
+{# A food type code with each letter over its word: S R H E / Savory Rich Hot Explorer #}
+{% macro food_code(t, size="") -%}
+<span class="code-key {{ size }}" role="img" aria-label="{{ t.code }}: {{ t.spelled }}">{% for p in t.parts %}<span class="ck" title="{{ p.axis }}: {{ p.word }}"><b>{{ p.letter }}</b><small>{{ p.word }}</small></span>{% endfor %}</span>
+{%- endmacro %}
+
+{# The four axes as a key: Taste D Dessert / S Savory, ... #}
+{% macro food_key(axes, names) -%}
+<ol class="food-key">{% for (x, xw), (y, yw) in axes %}
+  <li><span class="fk-axis">{{ loop.index }} · {{ names[loop.index0] }}</span>
+    <span class="fk-pair"><b>{{ x }}</b> {{ xw }} <span class="muted">or</span> <b>{{ y }}</b> {{ yw }}</span></li>
+{% endfor %}</ol>
 {%- endmacro %}
 
 {% macro person(user) -%}

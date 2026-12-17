@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% from "_ui.html" import person with context %}
+{% from "_ui.html" import person, food_code with context %}
 {% block title %}{{ t.code }} · {{ t.name }} · PriceLens{% endblock %}
 {% block content %}
 {% if msg %}<p class="flash ok">{{ msg }}</p>{% endif %}
 <section class="card type-hero">
   <span class="type-emoji big" aria-hidden="true">{{ t.emoji }}</span>
   <div>
-    <p class="type-code big">{{ t.code }}</p>
+    {{ food_code(t, "lg") }}
     <h1>{{ t.name }}</h1>
-    <p class="type-words">{% for w in t.words %}<span class="pill">{{ w }}</span>{% endfor %}</p>
     <p>{{ t.blurb }}</p>
   </div>
 </section>

@@ -287,17 +287,30 @@ HTTP, so it warns that passwords cross your Wi-Fi unencrypted; use it only on a 
 ## Food type quiz
 
 Like a personality quiz, but for food. Twelve either/or questions give one of **16 four-letter types**, one letter
-per axis: **S**weet or sa**V**ory, **R**ich or **L**ight, **H**ot or **M**ild, **E**xplorer or **C**omfort. For example,
-**VRHE · Street Food Hunter**. Taking it is optional. Your type shows as a **tag on your profile picture** (profile,
-People page, post cards), and each type has a page listing who has it. Retake it or take it off in Settings.
+per axis, always in the order you'd describe a dish: **Taste, Texture, Heat, Habit**.
+
+| Position | Axis | Letters |
+|---|---|---|
+| 1 | Taste | **D**essert or **S**avory |
+| 2 | Texture | **R**ich or **L**ight |
+| 3 | Heat | **H**ot or **M**ild |
+| 4 | Habit | **E**xplorer or **C**omfort |
+
+Every letter is the first letter of its word and all eight are different, so a code reads straight off:
+**SRHE** is Savory, Rich, Hot, Explorer, the **Street Food Hunter**. Wherever a code is shown big, each letter sits
+over its word, and hovering the tag spells it out. Taking the quiz is optional. Your type shows as a **tag on your
+profile picture** (profile, People page, post cards), and each type has a page listing who has it. Retake it or
+take it off in Settings.
 
 | All 16 types | Tag on a profile |
 |---|---|
-| ![The 16 food types, each with an emoji, code, name and how many people have it](docs/screenshots/food-types.png) | ![A profile picture with a VRHE tag and a link to the Street Food Hunter type](docs/screenshots/profile.png) |
+| ![The 16 food types, each with an emoji, code, name and how many people have it](docs/screenshots/food-types.png) | ![A profile picture with an SRHE tag and a link to the Street Food Hunter type](docs/screenshots/profile.png) |
 
 - **Scoring:** three questions per axis, so an axis can't tie: the letter picked two or three times wins. Questions
   alternate between axes. `foodtype.py` is plain data plus one pure function; a test checks all 16 types are reachable.
-- **Stored** as one column on `users` (migration 009). It never goes to a model.
+- **Stored** as one column on `users` (migration 009). It never goes to a model. The taste letters were first
+  S (sweet) and V (savory); migration 010 converts codes saved before the change, in one statement so each row
+  converts once.
 - **In the static demo** there's no server to post the answers to. A small script (`static/foodtype.js`, allowed by
   the same `script-src 'self'` CSP as the Copy button) scores them in the browser and opens the matching type page.
   Nothing is saved. In the app, the form posts to the server and works without JavaScript.

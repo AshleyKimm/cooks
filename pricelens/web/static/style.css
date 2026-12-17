@@ -476,15 +476,35 @@ ul.plain li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .quiz-go { justify-self: start; padding: 12px 22px; font-size: 1rem; }
 @media (max-width: 560px) { .q-options { grid-template-columns: 1fr; } }
 .type-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.type-card { margin: 0; display: grid; gap: 4px; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+.type-card { margin: 0; display: grid; gap: 4px; align-content: start; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
 .type-card:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-lg); }
 .type-emoji { font-size: 1.8rem; line-height: 1; }
 .type-emoji.big { font-size: 4rem; }
-.type-code { font-weight: 800; letter-spacing: .12em; color: var(--accent-2); font-size: .9rem; }
-.type-code.big { font-size: 1.1rem; margin: 0; }
 .type-count { font-size: .78rem; color: var(--accent-2); font-weight: 600; }
 .type-hero { display: flex; gap: 24px; align-items: center; }
 .type-hero h1 { margin: 2px 0 8px; }
-.type-words { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
-.pill { padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-2); font-size: .8rem; font-weight: 600; }
 .type-nav { margin-top: 8px; }
+
+/* Food type code, decoded: each letter over its word */
+.code-key { display: inline-flex; gap: 6px; }
+.code-key .ck { display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 8px 6px 6px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-2); }
+.code-key .ck b { font-size: 1.5rem; line-height: 1; font-weight: 800; }
+.code-key .ck small { font-size: .72rem; font-weight: 600; color: var(--text-2); }
+.code-key.sm { gap: 4px; }
+.code-key.sm .ck { min-width: 0; flex: 1; padding: 5px 4px 4px; border-radius: 9px; }
+.code-key.sm .ck b { font-size: 1rem; }
+.code-key.sm .ck small { font-size: .62rem; }
+.code-key.lg .ck { min-width: 82px; padding: 10px 8px 8px; }
+.code-key.lg .ck b { font-size: 2rem; }
+.code-key.lg .ck small { font-size: .8rem; }
+.type-hero .code-key { margin-bottom: 4px; }
+.type-card .code-key { margin: 6px 0 2px; }
+/* The four axes as a key */
+.food-key { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.food-key li { display: grid; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--surface);
+  border: 1px solid var(--border); }
+.fk-axis { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.fk-pair b { color: var(--accent-2); font-weight: 800; }
+@media (max-width: 760px) { .food-key { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 420px) { .code-key .ck { min-width: 0; flex: 1; } .code-key { display: flex; } }

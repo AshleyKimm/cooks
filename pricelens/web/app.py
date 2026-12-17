@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from .. import accounts, db
+from .. import accounts, db, foodtype
 from ..categories import CATEGORIES, category_label
 from ..money import format_amount
 from ..units import DEFAULT_SYSTEM, SYSTEMS
@@ -119,6 +119,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
     css_version = hashlib.sha256((HERE / "static" / "style.css").read_bytes()).hexdigest()[:10]
     js_version = hashlib.sha256((HERE / "static" / "copy.js").read_bytes()
                                 + (HERE / "static" / "foodtype.js").read_bytes()).hexdigest()[:10]
+    templates.env.globals["food_type"] = foodtype.describe        # code -> name, words per letter (or None)
     templates.env.globals.update(mode=mode, writable=writable, categories=list(CATEGORIES), css_version=css_version, js_version=js_version,
                                  static=static)
 
