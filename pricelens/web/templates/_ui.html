@@ -28,6 +28,11 @@
 {% endfor %}</ol>
 {%- endmacro %}
 
+{# Imperial / metric. A display preference in a cookie; `back` is where to return (default: this page). #}
+{% macro units_switch(back=None) -%}
+<span class="seg-group" role="group" aria-label="Units">{% for u in ["imperial", "metric"] %}{% if u == units %}<span class="seg on" aria-current="true">{{ u }}</span>{% else %}<a class="seg" href="/units?u={{ u }}&amp;next={{ (back or here) | urlq }}">{{ u }}</a>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+
 {% macro person(user) -%}
 <a class="person" href="/u/{{ user.username }}">{{ avatar(user, "sm") }}<span><strong>{{ user.display_name }}</strong> <span class="muted">@{{ user.username }}</span></span></a>
 {%- endmacro %}

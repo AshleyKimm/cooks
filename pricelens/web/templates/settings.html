@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_ui.html" import avatar, copy, person with context %}
+{% from "_ui.html" import avatar, copy, person, units_switch with context %}
 {% block title %}Settings · PriceLens{% endblock %}
 {% block content %}
 <h1>Settings</h1>
@@ -19,6 +19,15 @@
         removes hidden photo data such as the location it was taken.</p>
       {% if me.avatar_sha256 %}<form method="post" action="/settings/avatar/remove"><button class="quiet" type="submit">Remove picture</button></form>{% endif %}
     </div>
+  </div>
+</section>
+
+<section class="card" id="display">
+  <h2>Display</h2>
+  <div class="setting-row">
+    <div><strong>Units</strong>
+      <p class="muted small">How prices by weight and volume are shown: per lb and per gal (imperial), or per 100 g and per 100 ml (metric).</p></div>
+    {{ units_switch("/settings#display") }}
   </div>
 </section>
 
