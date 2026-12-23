@@ -5,7 +5,7 @@ of time. This visits the demo app in-process, starting at "/", follows every int
 page, so a broken link fails the export instead of shipping.
 
   - URLs become folders: /receipts/8 -> receipts/8/index.html, /product?name=dog food -> product/name-dog-food/index.html.
-  - Links are rewritten to relative paths, so the folder works at any address (ashleykimm.github.io/pricelens/,
+  - Links are rewritten to relative paths, so the folder works at any address (ashleykimm.github.io/cooks/,
     a sub-folder of another site, or opened from disk).
   - Units: the whole site is rendered twice, imperial at the root and metric under metric/, and the switch links
     between the two copies of the same page.
