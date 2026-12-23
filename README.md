@@ -1,9 +1,10 @@
 # Cooks
 
-[![tests](https://github.com/AshleyKimm/pricelens/actions/workflows/tests.yml/badge.svg)](https://github.com/AshleyKimm/pricelens/actions/workflows/tests.yml)
+[![tests](https://github.com/AshleyKimm/cooks/actions/workflows/tests.yml/badge.svg)](https://github.com/AshleyKimm/cooks/actions/workflows/tests.yml)
 
-*Formerly PriceLens. The repo, the Python package (`python -m pricelens`) and the demo URL keep the old name, so
-existing links keep working.*
+*Formerly PriceLens. The repo and the demo moved to `cooks` (GitHub forwards the old repo address; the old
+demo address `/pricelens/` no longer works). The Python package and command keep the old name
+(`python -m pricelens`), so scripts and the database file don't have to change.*
 
 Photograph a store receipt, use a vision AI model to extract the store, date, and line items, and
 **verify the result with code** before it enters a price history database. Then search a product
@@ -66,7 +67,7 @@ All screenshots use the synthetic demo data (fake stores, prices and names), in 
 
 ### Public demo (GitHub Pages, auto-updating)
 
-**Live demo: https://ashleykimm.github.io/pricelens/** (fake data, read-only).
+**Live demo: https://ashleykimm.github.io/cooks/** (fake data, read-only).
 
 The demo is read-only with fixed fake data, so every page can be rendered ahead of time: `python -m pricelens demo
 static` visits the demo app in-process, follows every internal link from `/`, and writes one HTML file per page
@@ -77,7 +78,7 @@ runs the current code, with nothing to update by hand, no server and no API key.
 
 - **A broken link fails the export.** Every link the crawler follows must return 200, and a test checks that every
   link in the output points to a file.
-- **Relative links only**, so the folder works at any address: `/pricelens/`, a sub-folder of another site, or from disk.
+- **Relative links only**, so the folder works at any address: `/cooks/`, a sub-folder of another site, or from disk.
 - **Left out, because they need a live server:** the search box (the home page already lists every product) and the
   theme switch (pages follow the visitor's light/dark setting). The units switch (in the footer) still works: it links
   between the imperial and metric copies of the same page.
@@ -86,7 +87,7 @@ runs the current code, with nothing to update by hand, no server and no API key.
 One-time setup: repo **Settings → Pages → Source: GitHub Actions**. To embed it in another page:
 
 ```html
-<iframe src="https://ashleykimm.github.io/pricelens/" title="Cooks demo" loading="lazy"
+<iframe src="https://ashleykimm.github.io/cooks/" title="Cooks demo" loading="lazy"
         style="width:100%;height:820px;border:0;border-radius:16px"></iframe>
 ```
 
