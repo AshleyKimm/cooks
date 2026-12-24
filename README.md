@@ -52,6 +52,9 @@ and compare its price across stores and over time, split bills with friends, and
 - **Recipes:** ingredients with the cheapest current price and store for each, and when you last bought it.
 - **People and profiles:** picture, bio, followers and following, posts and recipes, and an e-Transfer Copy button.
 
+The look is deliberately plain: flat white (or near-black) pages, thin borders instead of shadows, black buttons,
+and one warm accent used only for links and the current tab. Everything is one stylesheet with no framework.
+
 The header has the theme switch (auto follows the OS, or pick light or dark). Imperial/metric units are in
 **Settings → Display** (in the demo, which has no Settings, at the bottom of every page). Both are cookies set by a
 plain link. Besides the small same-origin script for the Copy buttons, the only JavaScript scores the food type quiz
