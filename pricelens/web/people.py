@@ -12,7 +12,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from .. import accounts, avatars
-from .splitting import _one, back, read_form
+from .splitting import _one, back, read_form, with_msg
 
 SESSION_COOKIE = "pl_session"
 _SHA_JPG = re.compile(r"[0-9a-f]{64}\.jpg")
@@ -21,6 +21,10 @@ _SHA_JPG = re.compile(r"[0-9a-f]{64}\.jpg")
 def safe_next(next_url: str | None) -> str:
     """Only same-site paths: "/x" yes; "//evil.example", "https://..." or "\\\\" tricks no (no open redirect)."""
     n = next_url or "/"
+    # Browsers drop tabs/newlines from URLs ("/\t/evil.example" becomes "//evil.example"), so refuse any
+    # whitespace or control character outright instead of relying on the redirect's percent-encoding.
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in n):
+        return "/"
     return n if n.startswith("/") and not n.startswith("//") and "\\" not in n else "/"
 
 
@@ -165,8 +169,9 @@ def register(app, *, conn, page, writable: bool, avatars_dir: Path, throttle: ac
                 uid = accounts.sign_up(c, f["username"], _one(form, "password"), f["display_name"], invite)
             except accounts.AccountError as e:
                 return again(str(e)[:1].upper() + str(e)[1:] + ".")
-            return login_response(request, c, uid, "/settings?msg=Welcome!%20Add%20a%20picture%20and%20your%20"
-                                  "e-Transfer%20details%20so%20friends%20can%20pay%20you%20back." if nxt == "/" else nxt)
+            welcome = with_msg("/settings", msg="Welcome! Add a picture and your e-Transfer details so friends "
+                                                "can pay you back.")
+            return login_response(request, c, uid, welcome if nxt == "/" else nxt)
         finally:
             c.close()
 
@@ -264,8 +269,8 @@ def register(app, *, conn, page, writable: bool, avatars_dir: Path, throttle: ac
         c = conn()
         try:
             accounts.change_password(c, me["id"], _one(form, "current"), _one(form, "new"))
-            return login_response(request, c, me["id"], "/settings?msg=Password%20changed.%20Other%20devices%20"
-                                  "were%20logged%20out.")
+            return login_response(request, c, me["id"], 
+                                  with_msg("/settings", msg="Password changed. Other devices were logged out."))
         except accounts.AccountError as e:
             return back("/settings", err=str(e))
         finally:

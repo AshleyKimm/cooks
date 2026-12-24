@@ -293,8 +293,11 @@ def _now() -> datetime:
 def start_session(conn, user_id: int, now: datetime | None = None) -> str:
     """Returns the cookie value. Only its hash is stored."""
     token = secrets.token_urlsafe(32)
-    expires = (now or _now()) + timedelta(days=SESSION_DAYS)
+    now = now or _now()
+    expires = now + timedelta(days=SESSION_DAYS)
     with conn:
+        # Housekeeping on each login: expired sessions are useless but would otherwise stay in the file forever.
+        conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
         conn.execute("INSERT INTO sessions(token_sha256, user_id, expires_at) VALUES (?, ?, ?)",
                      (_token_hash(token), user_id, expires.isoformat()))
     return token
