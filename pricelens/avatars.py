@@ -72,18 +72,14 @@ def save(data: bytes, folder: Path) -> str:
     return sha
 
 
-PALETTE = ((91, 80, 240), (8, 145, 178), (217, 70, 143), (217, 119, 6), (6, 122, 85), (196, 40, 47))
+# Muted, flat colours for the demo's fake users (one each), so the pictures stay quiet next to the plain UI.
+PALETTE = ((120, 113, 108), (87, 120, 104), (150, 102, 84), (96, 108, 138), (140, 116, 76), (122, 98, 128))
 
 
 def generated(initial: str, slot: int) -> bytes:
-    """A simple picture for the demo's fake users: a colour gradient with an initial. Deterministic."""
-    top = PALETTE[slot % len(PALETTE)]
-    bottom = PALETTE[(slot + 1) % len(PALETTE)]
-    im = Image.new("RGB", (SIZE, SIZE))
+    """A simple picture for the demo's fake users: one flat colour with an initial. Deterministic."""
+    im = Image.new("RGB", (SIZE, SIZE), PALETTE[slot % len(PALETTE)])
     draw = ImageDraw.Draw(im)
-    for y in range(SIZE):
-        t = y / (SIZE - 1)
-        draw.line([(0, y), (SIZE, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bottom)))
     font = ImageFont.load_default(size=128)
     draw.text((SIZE / 2, SIZE / 2), initial.upper()[:1], font=font, fill=(255, 255, 255), anchor="mm")
     out = io.BytesIO()
