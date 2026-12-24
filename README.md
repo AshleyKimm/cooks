@@ -247,8 +247,18 @@ HTTP, so it warns that passwords cross your Wi-Fi unencrypted; use it only on a 
   names, dropping ones that aren't being slowed down first, so a flood of fake names can't fill memory or reset it.
 - **Sessions:** a random token in an `HttpOnly; SameSite=Lax` cookie (`Secure` over HTTPS). The database stores only
   the token's SHA-256, so a copied database can't log anyone in. 30-day expiry; changing your password logs out every
-  other device. Every POST also passes the same-origin check (the `Origin` header, and `Sec-Fetch-Site`, which
-  also refuses other ports on localhost).
+  other device. Expired sessions are deleted at each login. Every POST also passes the same-origin check (the
+  `Origin` header, and `Sec-Fetch-Site`, which also refuses other ports on localhost).
+- **Pages and headers:** private pages are sent with `Cache-Control: no-store`, so after logging out, Back or a
+  shared computer's cache can't show receipts or e-Transfer details again. Also `X-Frame-Options: DENY`,
+  `Cross-Origin-Opener-Policy`, and a `Permissions-Policy` that turns off camera, microphone and location. Only
+  `/login`, `/register`, the theme/units switches and `/static/` open without logging in (an exact list).
+- **Notes after an action** ("Profile saved.") travel in the redirect's link, so the server signs each one (an HMAC
+  with a key that never leaves the running process). A crafted link like `/settings?msg=Session expired, log in at
+  evil.example` shows nothing. Redirect targets (`next=`) must be a path on this site with no spaces or control
+  characters (browsers drop tabs, which would turn `/\t/evil.example` into `//evil.example`).
+- **GitHub:** secret scanning with push protection, Dependabot alerts and security fixes are on, and `main` can't
+  be force-pushed or deleted. Workflows get read-only tokens by default; only the Pages deploy can publish.
 - **Who sees what:** your receipts are yours, plus members of a group a receipt is in. Product prices are pooled
   (store, date, price, never who bought it), because pooled prices are the point of the app. Groups are visible
   to their members only; a group you can't see is a 404, not a 403, so it doesn't reveal that it exists.

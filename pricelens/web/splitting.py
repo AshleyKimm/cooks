@@ -2,6 +2,9 @@
 local mode, so the demo has no way to write. Forms are parsed with the stdlib (no python-multipart)."""
 from __future__ import annotations
 
+import hashlib
+import hmac
+import secrets
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from urllib.parse import parse_qs, quote
@@ -36,9 +39,31 @@ def _int(value: str) -> int:
         raise HTTPException(400, "bad number in form")
 
 
+# Messages ride along in the redirect's query string (?msg=Saved.). Anyone can write a link with ?msg=..., so
+# without a check a crafted link could make the app itself say "Session expired, log in at evil.example". The
+# server signs each message it sends; pages show a message from the link only with a valid signature. The key
+# lives only in this process: a restart just drops messages still in flight (they're one-time notes anyway).
+_MSG_KEY = secrets.token_bytes(32)
+
+
+def _msg_sig(kind: str, text: str) -> str:
+    return hmac.new(_MSG_KEY, f"{kind}\n{text}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def msg_ok(kind: str, text: str, sig: str | None) -> bool:
+    return bool(sig) and hmac.compare_digest(_msg_sig(kind, text), sig)
+
+
+def with_msg(url: str, *, msg: str = "", err: str = "") -> str:
+    """url plus a signed ?msg= (or ?err=) the next page will trust."""
+    kind, text = ("msg", msg) if msg else ("err", err) if err else ("", "")
+    if not kind:
+        return url
+    return f"{url}{'&' if '?' in url else '?'}{kind}={quote(text)}&sig={_msg_sig(kind, text)}"
+
+
 def back(url: str, *, msg: str = "", err: str = "") -> RedirectResponse:
-    q = f"msg={quote(msg)}" if msg else f"err={quote(err)}" if err else ""
-    return RedirectResponse(f"{url}?{q}" if q else url, status_code=303)
+    return RedirectResponse(with_msg(url, msg=msg, err=err), status_code=303)
 
 
 def describe(split: LineSplit | None, members: dict[int, str], currency: str) -> str:

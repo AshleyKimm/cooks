@@ -133,6 +133,13 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
         return u if u in SYSTEMS else DEFAULT_SYSTEM
 
     def page(request: Request, name: str, **ctx):
+        # A ?msg= / ?err= note from the link is shown only if the server signed it (see splitting.with_msg).
+        # Notes the code passes itself (not from the link) are left alone.
+        q = request.query_params
+        for kind in ("msg", "err"):
+            text = ctx.get(kind)
+            if text and text == q.get(kind) and not splitting.msg_ok(kind, text, q.get("sig")):
+                ctx[kind] = ""
         units = units_of(request)
         ctx.setdefault("units", units)
         theme = request.cookies.get("theme", "auto")
@@ -180,10 +187,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
         return remember("theme", t, next)
 
     def remember(cookie: str, value: str, next: str):
-        # Only same-site paths: "/x" yes; "//evil.example" or "https://..." no (no open redirect).
-        if not next.startswith("/") or next.startswith("//") or "\\" in next:
-            next = "/"
-        resp = RedirectResponse(next, status_code=303)
+        resp = RedirectResponse(people.safe_next(next), status_code=303)   # same-site paths only
         # Inside an iframe on another site, a SameSite=Lax cookie is never sent back, so the switch would seem
         # to do nothing. When embedding is allowed, mark it None (which browsers require to be Secure, i.e. https).
         embedded = bool(embed_origins)
@@ -193,7 +197,12 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
 
     # Local mode needs a login (Layer 6). Registered before security_headers, so that one wraps this one and its
     # Origin check and headers apply to the login redirect too.
-    open_paths = ("/login", "/register", "/static/", "/units", "/theme")
+    # Exact pages, plus everything under /static/. (A bare prefix like "/login" would also open "/login-anything"
+    # to logged-out visitors if such a route were ever added.)
+    open_exact = {"/login", "/register", "/units", "/theme"}
+
+    def is_open(path: str) -> bool:
+        return path in open_exact or path.startswith("/static/")
 
     @app.middleware("http")
     async def require_login(request: Request, call_next):
@@ -207,7 +216,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
                 finally:
                     c.close()
             path = request.url.path
-            if request.state.user is None and not path.startswith(open_paths):
+            if request.state.user is None and not is_open(path):
                 here = path + (f"?{request.url.query}" if request.url.query else "")
                 return RedirectResponse(f"/login?next={quote(here, safe='')}" if request.method == "GET"
                                         else "/login", status_code=303)
@@ -236,6 +245,16 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
         # same-origin, not no-referrer: with no-referrer, Chrome and Edge send "Origin: null" on our own form
         # posts, and the check above then refuses them. Other sites still get no referrer at all.
         resp.headers["Referrer-Policy"] = "same-origin"
+        # No camera, microphone, location etc. for this app or anything it embeds.
+        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        if writable:
+            # Another site's window can't keep a handle on this one (no tab-nabbing / cross-window probing).
+            resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+            resp.headers["X-Frame-Options"] = "DENY"   # older browsers that ignore CSP frame-ancestors
+            if not request.url.path.startswith("/static/"):
+                # Private pages (receipts, e-Transfer details) are never stored by the browser: after logging out,
+                # Back or a shared computer's cache can't show them again.
+                resp.headers["Cache-Control"] = "no-store"
         return resp
 
     # Expense splitter (Layer 5): read pages in both modes, write routes only when writable.
@@ -324,7 +343,7 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
             form = {k: v[0] for k, v in parse_qs((await request.body()).decode("utf-8"), max_num_fields=10).items()}
             missing = [f for f in ("store", "description", "name", "category") if not form.get(f)]
             if missing:
-                return RedirectResponse(f"/labels?err={quote('missing ' + ', '.join(missing))}", status_code=303)
+                return splitting.back("/labels", err="missing " + ", ".join(missing))
             description, name = form["description"], form["name"]
             c = conn()
             try:
@@ -332,11 +351,11 @@ def create_app(mode: str = "local", db_path: Path | None = None, root: Path | No
                     raise HTTPException(403, "only the account that set up this app can correct product labels")
                 fix_label(c, form["store"], description, name, form["category"], root=root,
                           variety=form.get("variety", ""))
-                q = f"msg={quote(f'Saved {description} -> {name}. Recorded as a regression case.')}"
+                note = {"msg": f"Saved {description} -> {name}. Recorded as a regression case."}
             except ValueError as e:
-                q = f"err={quote(str(e))}"
+                note = {"err": str(e)}
             finally:
                 c.close()
-            return RedirectResponse(f"/labels?{q}", status_code=303)
+            return splitting.back("/labels", **note)
 
     return app

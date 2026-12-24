@@ -195,3 +195,91 @@ def test_path_traversal_on_file_routes(app):
     for url in ("/avatars/..%2f..%2fdata%2fpricelens.db", "/media/..%2fpricelens.db", "/static/../app.py",
                 "/avatars/" + "a" * 64 + ".jpg"):
         assert c.get(url).status_code == 404, url
+
+
+# --- Second review (Dec 24, 2026) ----------------------------------------------------------------------------
+
+# 6. Message spoofing: ?msg= in a link used to be shown as if the app said it.
+
+def test_unsigned_message_in_link_is_not_shown(app):
+    c = signed_in(TestClient(app), "alex")
+    fake = "Your session expired. Log in again at evil.example"
+    for url in ("/settings", "/food-types/DRHE", "/groups", "/labels"):
+        for kind in ("msg", "err"):
+            r = c.get(url, params={kind: fake})
+            assert r.status_code == 200 and fake not in r.text, (url, kind)
+        r = c.get(url, params={"msg": fake, "sig": "0" * 32})               # a made-up signature doesn't help
+        assert fake not in r.text, url
+
+
+def test_messages_the_app_sends_still_show(app):
+    c = signed_in(TestClient(app), "alex")
+    r = c.post("/settings/profile", data={"display_name": "Alex", "bio": "", "etransfer": ""})
+    assert "Profile saved." in r.text                                       # after the redirect
+    r = c.post("/settings/password", data={"current": "password123", "new": "password456", "new2": "password456"})
+    assert "Password changed." in r.text
+
+
+def test_signed_message_is_tied_to_its_text():
+    from pricelens.web.splitting import msg_ok, with_msg
+    url = with_msg("/x", msg="Saved.")
+    sig = url.split("sig=")[1]
+    assert msg_ok("msg", "Saved.", sig)
+    assert not msg_ok("msg", "Saved! Now visit evil.example", sig)          # can't reuse it for other text
+    assert not msg_ok("err", "Saved.", sig)                                 # or as an error
+    assert not msg_ok("msg", "Saved.", None)
+
+
+# 7. Private pages were cacheable: after logging out, Back could show receipts and e-Transfer details again.
+
+def test_private_pages_are_not_cached(app):
+    c = signed_in(TestClient(app), "alex")
+    for url in ("/settings", "/", "/groups", "/people"):
+        r = c.get(url)
+        assert r.headers.get("cache-control") == "no-store", url
+    assert "no-store" not in c.get("/static/style.css").headers.get("cache-control", "")   # static files may cache
+
+
+def test_hardening_headers(app):
+    r = signed_in(TestClient(app), "alex").get("/settings")
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["cross-origin-opener-policy"] == "same-origin"
+    assert "camera=()" in r.headers["permissions-policy"]
+
+
+# 8. Redirect targets with whitespace or control characters (browsers drop tabs/newlines: "/\t/x" -> "//x").
+
+@pytest.mark.parametrize("nxt", ["/\t/evil.example", "/\n/evil.example", "/\r/evil.example", "/ /evil.example",
+                                 "/\x00/evil.example"])
+def test_no_open_redirect_with_control_characters(app, nxt):
+    signed_in(TestClient(app), "alex")
+    r = TestClient(app).post("/login", data={"username": "alex", "password": "password123", "next": nxt},
+                             follow_redirects=False)
+    assert r.headers["location"] == "/"
+    r = TestClient(app).get("/units", params={"u": "metric", "next": nxt}, follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+
+# 9. Pages open to logged-out visitors are an exact list (not "anything starting with /login").
+
+def test_logged_out_visitors_only_reach_the_open_pages(app):
+    anon = TestClient(app)
+    for path in ("/login", "/register"):
+        assert anon.get(path, follow_redirects=False).status_code == 200, path
+    for path in ("/settings", "/food-type/history", "/login/../settings", "/static/../settings"):
+        r = anon.get(path, follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"].startswith("/login"), path
+
+
+# 10. Expired sessions are removed from the database when anyone logs in.
+
+def test_expired_sessions_are_cleaned_up(root):
+    from datetime import datetime, timedelta, timezone
+    conn = db.connect(root / "data" / "pricelens.db")
+    uid = A.create_user(conn, "alex", "password123")
+    old = datetime.now(timezone.utc) - timedelta(days=A.SESSION_DAYS + 1)
+    stale = A.start_session(conn, uid, now=old)
+    A.start_session(conn, uid)
+    assert A.session_user(conn, stale) is None
+    assert conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 1
+    conn.close()
