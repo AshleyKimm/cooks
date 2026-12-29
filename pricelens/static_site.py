@@ -30,6 +30,9 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "x"
 
 
+START_PAGES = ("/", "/feed", "/recipes", "/groups", "/receipts", "/people", "/labels", "/food-type", "/food-types")
+
+
 def page_file(url: str) -> str:
     """Site-relative file for an app URL: '/' -> 'index.html', '/receipts/8/image' -> 'receipts/8/image.jpg'."""
     parts = urlsplit(url)
@@ -98,7 +101,9 @@ def export(root: Path, out: Path) -> dict:
     pages = images = 0
     for system, prefix in UNITS:
         client = TestClient(app, cookies={"units": system})
-        queue, seen = deque(["/"]), set()
+        # Start from every top-level page, not only "/": some (Receipts, People, Labels) are linked only from the
+        # account menu, which a demo without its demo user wouldn't show.
+        queue, seen = deque(START_PAGES), set()
         while queue:
             url = queue.popleft()
             if url in seen:

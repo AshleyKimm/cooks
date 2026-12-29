@@ -52,12 +52,14 @@ and compare its price across stores and over time, split bills with friends, and
 - **Recipes:** ingredients with the cheapest current price and store for each, and when you last bought it.
 - **People and profiles:** picture, bio, followers and following, posts and recipes, and an e-Transfer Copy button.
 
-The look is deliberately plain: flat white (or near-black) pages, thin borders instead of shadows, black buttons,
-and one warm accent used only for links and the current tab. Everything is one stylesheet with no framework.
+The look is a polished kitchen: a steel-grey page, white surfaces, a cast-iron header bar, and one yolk-yellow accent
+used only for the current tab (and the keyboard focus ring). One typeface, [Manrope](https://github.com/googlefonts/manrope)
+(SIL Open Font License, bundled in `static/fonts/` because the CSP allows no outside fonts). One stylesheet, no framework.
 
-The header has the theme switch (auto follows the OS, or pick light or dark). Imperial/metric units are in
-**Settings → Display** (in the demo, which has no Settings, at the bottom of every page). Both are cookies set by a
-plain link. Besides the small same-origin script for the Copy buttons, the only JavaScript scores the food type quiz
+The top bar has only the four main places (Feed, Prices, Recipes, Split bills), **+ Receipt**, and the account menu.
+Receipts, People, Product labels and Settings are in the account menu. Theme (auto, light, dark) and imperial/metric
+units are in **Settings → Display** (in the demo, which has no Settings, at the bottom of every page). Both are cookies
+set by a plain link. Besides the small same-origin script for the Copy buttons, the only JavaScript scores the food type quiz
 in the static demo.
 
 All screenshots use the synthetic demo data (fake stores, prices and names), in light mode.

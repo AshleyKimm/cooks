@@ -1,10 +1,11 @@
-{% from "_ui.html" import avatar, units_switch, food_code with context %}<!doctype html>
+{% from "_ui.html" import avatar, units_switch, theme_switch, food_code with context %}<!doctype html>
 <html lang="en"{% if theme in ("light", "dark") %} data-theme="{{ theme }}"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Cooks{% endblock %}</title>
-{% if static %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">{% endif %}
+{% if static %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">{% endif %}
+<link rel="preload" href="/static/fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css?v={{ css_version }}">
 <script src="/static/copy.js?v={{ js_version }}" defer></script>
 </head>
@@ -24,23 +25,18 @@
     <a class="brand" href="/">Cooks</a>
     <nav class="tabs" aria-label="Sections">
       {% for key, href, label in [("feed", "/feed", "Feed"), ("products", "/", "Prices"),
-                                  ("recipes", "/recipes", "Recipes"), ("receipts", "/receipts", "Receipts"),
-                                  ("groups", "/groups", "Split bills"), ("people", "/people", "People"),
-                                  ("labels", "/labels", "Labels")] %}
+                                  ("recipes", "/recipes", "Recipes"), ("groups", "/groups", "Split bills")] %}
       <a class="tab" href="{{ href }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
     <div class="top-tools">
-      {% if not static %}<div class="seg-group icons" role="group" aria-label="Theme">
-        {% for t, icon in [("auto", "◐"), ("light", "☀"), ("dark", "☾")] %}{% if t == theme %}<span class="seg on" aria-current="true" title="{{ t | capitalize }} theme"><span aria-hidden="true">{{ icon }}</span><span class="sr-only">{{ t }} theme</span></span>{% else %}<a class="seg" href="/theme?t={{ t }}&amp;next={{ here | urlq }}" title="{{ t | capitalize }} theme"><span aria-hidden="true">{{ icon }}</span><span class="sr-only">{{ t }} theme</span></a>{% endif %}{% endfor %}
-      </div>{% endif %}
       {% if writable and me %}<a class="btn-new" href="/receipts/new"{% if section == "new" %} aria-current="page"{% endif %}>+ Receipt</a>{% endif %}
       {% if menu_user %}{% set mu = menu_user %}{% set ft = food_type(mu.food_type) %}
       <details class="menu">
         <summary class="menu-button" aria-label="Account menu">{{ avatar(mu, "sm") }}<span class="menu-name">{{ mu.display_name }}</span><span class="chev" aria-hidden="true">▾</span></summary>
         <div class="menu-panel">
           <a class="menu-who" href="/u/{{ mu.username }}">{{ avatar(mu, "md") }}
-            <span><strong>{{ mu.display_name }}</strong><span class="muted">@{{ mu.username }}{% if not writable %} · demo{% endif %}</span></span></a>
+            <span><strong>{{ mu.display_name }}</strong><span class="muted">@{{ mu.username }}{% if not writable %} (demo){% endif %}</span></span></a>
           <div class="menu-food">
             <p class="menu-label">Food type</p>
             {% if ft %}
@@ -49,15 +45,20 @@
             {% else %}<p class="muted small">{{ "You haven't" if writable else "Not" }} taken the quiz yet.</p>{% endif %}
             <p class="menu-food-links"><a href="/food-type">{{ "Retake the quiz" if ft else "Take the quiz" }}</a> · <a href="/food-type/history">History</a></p>
           </div>
-          <a href="/u/{{ mu.username }}">Your profile</a>
-          {% if writable %}<a href="/settings">Settings</a>
-          <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>{% endif %}
+          <nav class="menu-links" aria-label="More">
+            {% for key, href, label in [("profile", "/u/" ~ mu.username, "Your profile"), ("receipts", "/receipts", "Receipts"),
+                                        ("people", "/people", "People"), ("labels", "/labels", "Product labels")] %}
+            <a href="{{ href }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+            {% if writable %}<a href="/settings"{% if section == "account" %} aria-current="page"{% endif %}>Settings</a>{% endif %}
+          </nav>
+          {% if writable %}<form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>{% endif %}
         </div>
       </details>{% endif %}
     </div>
   </div>
-  {% if mode == "demo" %}<div class="demo-strip">Demo · fake data · read-only</div>{% endif %}
 </header>
+{% if mode == "demo" %}<p class="demo-strip">A read-only demo with made-up data.</p>{% endif %}
 <main>
 {% block content %}{% endblock %}
 </main>
@@ -65,7 +66,8 @@
   {% if mode == "demo" %}All stores, prices and receipts here are synthetic. Extractions and labels are real model
   output, replayed from saved responses: the demo makes no live AI calls.{% if static %} This is a static snapshot,
   rebuilt from the code on every change. <a href="https://github.com/AshleyKimm/cooks">Source on GitHub</a>.{% endif %}{% else %}Local mode: your database.{% endif %}
-  {% if mode == "demo" %}<p class="footer-units">Prices per weight in {{ units_switch() }}</p>{% endif %}
+  {% if mode == "demo" %}<p class="footer-units">Prices per weight in {{ units_switch() }}{% if not static %}
+    <span class="footer-theme">Theme {{ theme_switch() }}</span>{% endif %}</p>{% endif %}
 </footer>
 </body>
 </html>
