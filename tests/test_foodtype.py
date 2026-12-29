@@ -222,7 +222,7 @@ def test_demo_menu_shows_the_demo_user(tmp_path):
     demo.build(Path(__file__).resolve().parents[1], out)
     d = TestClient(create_app("demo", root=tmp_path, db_path=out))
     page = d.get("/").text
-    assert 'class="menu-button"' in page and "@alex · demo" in page and "Last taken Dec 1, 2026" in page
+    assert 'class="menu-button"' in page and "@alex (demo)" in page and "Last taken Dec 1, 2026" in page
     assert 'href="/settings"' not in page and 'action="/logout"' not in page    # read-only: no account actions
     hist = d.get("/food-type/history").text
     assert "Street Food Hunter" in hist and "Flavour Daredevil" in hist and "Clear history" not in hist
@@ -231,3 +231,13 @@ def test_demo_menu_shows_the_demo_user(tmp_path):
 def test_app_is_called_cooks(app):
     page = TestClient(app).get("/login").text
     assert '<a class="brand" href="/">Cooks</a>' in page and "PriceLens" not in page
+
+
+def test_top_bar_has_four_tabs_and_the_rest_is_in_the_account_menu(app):
+    page = signed_in(TestClient(app), "alex").get("/").text
+    tabs = re.findall(r'<a class="tab" href="([^"]+)"', page)
+    assert tabs == ["/feed", "/", "/recipes", "/groups"]
+    menu = page.split('class="menu-panel"')[1].split("</details>")[0]
+    for href in ("/receipts", "/people", "/labels", "/settings", "/food-type/history"):
+        assert f'href="{href}"' in menu, href
+    assert "/theme?t=" not in page.split("<main>")[0]                 # the theme switch moved to Settings

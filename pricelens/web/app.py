@@ -27,7 +27,8 @@ from ..units import DEFAULT_SYSTEM, SYSTEMS
 from . import foodtypes, people, social, splitting, views
 
 HERE = Path(__file__).parent
-CSP = ("default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'self'; "
+CSP = ("default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; "
+       "form-action 'self'; "
        "base-uri 'none'; frame-ancestors {frames}")
 THEMES = ("auto", "light", "dark")
 MAX_BODY = 6 * 1024 * 1024

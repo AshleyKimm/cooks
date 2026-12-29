@@ -304,7 +304,9 @@ def test_theme_switch_sets_data_theme_and_auto_follows_the_os(eggs):
     assert "theme=light" in r.headers["set-cookie"] and "httponly" in r.headers["set-cookie"].lower()
     eggs.cookies.set("theme", "light")
     page = eggs.get("/").text
-    assert '<html lang="en" data-theme="light">' in page and 'aria-current="true" title="Light theme"' in page
+    assert '<html lang="en" data-theme="light">' in page
+    # the switch itself is in Settings → Display (not the top bar), with the chosen theme marked
+    assert '<span class="seg on" aria-current="true">light</span>' in eggs.get("/settings").text
     eggs.cookies.clear()
     eggs.cookies.set("theme", "<script>")                                       # a forged cookie is ignored
     assert "data-theme" not in eggs.get("/").text

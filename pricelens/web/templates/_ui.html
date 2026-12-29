@@ -33,6 +33,10 @@
 <span class="seg-group" role="group" aria-label="Units">{% for u in ["imperial", "metric"] %}{% if u == units %}<span class="seg on" aria-current="true">{{ u }}</span>{% else %}<a class="seg" href="/units?u={{ u }}&amp;next={{ (back or here) | urlq }}">{{ u }}</a>{% endif %}{% endfor %}</span>
 {%- endmacro %}
 
+{% macro theme_switch(back=None) -%}
+<span class="seg-group" role="group" aria-label="Theme">{% for t in ["auto", "light", "dark"] %}{% if t == theme %}<span class="seg on" aria-current="true">{{ t }}</span>{% else %}<a class="seg" href="/theme?t={{ t }}&amp;next={{ (back or here) | urlq }}">{{ t }}</a>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+
 {% macro person(user) -%}
 <a class="person" href="/u/{{ user.username }}">{{ avatar(user, "sm") }}<span><strong>{{ user.display_name }}</strong> <span class="muted">@{{ user.username }}</span></span></a>
 {%- endmacro %}

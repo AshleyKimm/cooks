@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_ui.html" import avatar, copy, person, units_switch with context %}
+{% from "_ui.html" import avatar, copy, person, units_switch, theme_switch with context %}
 {% block title %}Settings · Cooks{% endblock %}
 {% block content %}
 <h1>Settings</h1>
@@ -28,6 +28,11 @@
     <div><strong>Units</strong>
       <p class="muted small">How prices by weight and volume are shown: per lb and per gal (imperial), or per 100 g and per 100 ml (metric).</p></div>
     {{ units_switch("/settings#display") }}
+  </div>
+  <div class="setting-row">
+    <div><strong>Theme</strong>
+      <p class="muted small">Auto follows your device's light or dark setting.</p></div>
+    {{ theme_switch("/settings#display") }}
   </div>
 </section>
 
