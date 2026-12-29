@@ -10,6 +10,8 @@ Photograph a store receipt, use a vision AI model to extract the store, date, an
 **verify the result with code** before it enters a price history database. Then search a product
 and compare its price across stores and over time, split bills with friends, and share what you cook.
 
+Built with [Claude Code](https://claude.com/claude-code).
+
 > Status: **Layers 1-7 built** (extraction + verification, categorization, web interface, reliability, expense
 > splitter, accounts and profiles, food posts and recipes). All evals are complete.
 > See [PLAN.md](PLAN.md) for the full plan and the reasoning behind each decision.
